@@ -112,12 +112,6 @@ Managed Chromium opened `http://localhost:23857/login` at 1440×1000 and rendere
 
 Browser network access was restricted to localhost; external font stylesheets were intentionally blocked, so the rendered proof used fallback fonts. OAuth authorization and authenticated settings mutations were not exercised against real providers. Both isolated Compose projects, their shared network, and the disposable database volume were removed after the run.
 
-## Migration status banner
-
-The app shell requests the public, same-origin `GET /api/migration/status` once on load. The request is fire-and-forget: an unavailable endpoint, a non-2xx response, or an unexpected payload is treated as inactive and never blocks login or settings.
-
-When the response is `{"active":true,"cutoffAt":null}` or has a cutoff, a non-dismissible `[data-testid="migration-banner"]` with `role="status"` appears above both `/login` and `/settings`. It explains that accounts and settings use the new dashboard, asks users to log in and re-authorize Twitch bot access, links to `/settings`, and includes an RFC 3339 `cutoffAt` as a localized date and time in the viewer's timezone. The banner is not hidden in `localStorage`; `active:false` or a failed status request leaves it absent.
-
 ## Registration and account settings
 
 An anonymous `/api/user/me` response is JSON `null`, so both provider buttons are shown. Either provider can be first. After the first callback, the API returns `{ "signup": "osu" }` or `{ "signup": "twitch" }`; only the missing provider is displayed. After both callbacks, the complete user response leads to `/settings`. Reloading `/settings` waits for the current user instead of incorrectly ejecting a valid session.
@@ -142,4 +136,3 @@ API failures remain visible through inline status/errors and the existing toaste
 - With consent valid and no ban, `twitchChatFollowerMode: true` shows `[data-testid="twitch-chat-followers-only"][role="alert"]`. Check durations `1` and `10` for **1 minute** and **10 minutes**; `0` still explains follow requirements without a minimum-duration line. False, null, and missing mode values show no followers-only alert. Missing consent or a ban takes precedence even if followers-only is enabled. Change the fixture/settings and reload to verify the alert clears when the mode becomes false; no background refresh is promised.
 - **Logout** and **Delete Account** are ordinary button text selectors. Successful requests clear state and return to `/login`. Expire a session before a settings/exclusion request to check the visible session-expired login message and lack of repeated `/user/me` calls.
 - At desktop widths above 1024px, the login page includes live-stream cards or a visible empty/error status. Error toasts use `[role="status"]`; persistent fetch/mutation errors use `[role="alert"]`.
-- With migration enabled, reload `/login` and `/settings` and locate `[data-testid="migration-banner"][role="status"]`, text **Ronnia is migrating** / **re-authorize Twitch bot access**, and the localized **Migration cutoff** when configured (or no cutoff line). With migration disabled, or with the status endpoint failing, no migration banner renders and the page still loads.

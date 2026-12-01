@@ -1,15 +1,9 @@
 import axios from "axios";
-import type { MigrationStatus } from "./types";
 
 // Public, same-origin paths only. Provider credentials stay on the Rust server.
 export const api = axios.create({ baseURL: "/api", withCredentials: true });
 export const twitchLogin = "/api/oauth2/twitch-login";
 export const osuLogin = "/api/oauth2/osu-login";
-
-export async function fetchMigrationStatus(): Promise<MigrationStatus> {
-  const response = await api.get<MigrationStatus>("/migration/status");
-  return response.data;
-}
 
 export const isUnauthorized = (error: unknown) =>
   axios.isAxiosError(error) && error.response?.status === 401;
