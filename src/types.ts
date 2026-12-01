@@ -36,11 +36,6 @@ export interface UserDetails {
   twitchChatFollowerModeDuration: number | null
 }
 
-export interface MigrationStatus {
-  active: boolean,
-  cutoffAt: string | null
-}
-
 export interface Beatmap {
   id: number
   accuracy: number
